@@ -1,9 +1,15 @@
-# Gitleaks configuration: default rules plus a narrow allowlist for the
-# deliberately fake credentials used by LynexPT's redaction tests.
+# Gitleaks configuration: default rules plus a narrow, path-scoped allowlist.
+#
+# The two test modules below exist to verify LynexPT's credential redaction, so
+# they deliberately contain fake tokens (e.g. "sk-live-abc123", "abcdef123456").
+# They are allowlisted by exact path only; every other file in the repository is
+# scanned with the full default rule set. Never put real credentials in tests.
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "Fake tokens in redaction unit tests (never real credentials)"
-paths = ['''(^|/)tests/unit/test_(execution_manager|evidence_redaction)\.py$''']
-regexes = ['''abcdef123456''', '''sk-live-secret\d+''']
+description = "Fake credentials in redaction unit tests (never real)"
+paths = [
+  '''(^|/)tests/unit/test_execution_manager\.py$''',
+  '''(^|/)tests/unit/test_evidence_redaction\.py$''',
+]
