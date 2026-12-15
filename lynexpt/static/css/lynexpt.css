@@ -1,0 +1,208 @@
+/*
+ * LynexPT design tokens and components.
+ *
+ * Utilities used by templates are generated into utilities.css
+ * (scripts/build_utilities_css.py). This file holds tokens, base styles and
+ * reusable components. No external fonts or assets are loaded.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-bg: #080808;
+  --color-surface: #101010;
+  --color-surface-2: #161616;
+  --color-border: #262626;
+  --color-border-strong: #3a3a3a;
+
+  /* Text */
+  --color-text: #ffffff;
+  --color-text-muted: #a1a1aa;
+  --color-text-subtle: #8b8b94;
+
+  /* Brand */
+  --color-accent: #bfff00;
+  --color-accent-hover: #d4ff4d;
+  --color-accent-ink: #080808;
+  --color-accent-soft: rgba(191, 255, 0, 0.12);
+
+  /* Severity / status */
+  --color-critical: #f87171;
+  --color-high: #fb923c;
+  --color-medium: #facc15;
+  --color-low: #4ade80;
+  --color-info: #60a5fa;
+
+  /* Shape and type */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+}
+
+/* ------------------------------------------------------------------ base */
+*, *::before, *::after { box-sizing: border-box; border: 0 solid var(--color-border); }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+a { color: inherit; text-decoration: none; }
+code, pre, kbd, samp { font-family: var(--font-mono); font-size: 0.9em; }
+pre { margin: 0; }
+table { border-collapse: collapse; width: 100%; }
+th { font-weight: 500; }
+button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; background: transparent; }
+button:disabled { cursor: not-allowed; opacity: 0.6; }
+input, select, textarea { background-color: var(--color-bg); }
+details > summary { cursor: pointer; }
+img, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+::selection { background: var(--color-accent); color: var(--color-accent-ink); }
+
+/* Visible focus for keyboard users on every interactive element. Utility
+   classes such as focus:outline-none never remove this ring. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------- layout */
+.skip-link {
+  position: absolute; left: 1rem; top: -3rem; z-index: 100;
+  background: var(--color-accent); color: var(--color-accent-ink);
+  padding: 0.5rem 0.75rem; border-radius: var(--radius-md); font-weight: 600;
+}
+.skip-link:focus { top: 1rem; }
+
+.app-nav {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(8, 8, 8, 0.92);
+  backdrop-filter: saturate(140%) blur(6px);
+  border-bottom: 1px solid var(--color-border);
+}
+.app-nav__inner {
+  max-width: 80rem; margin: 0 auto; padding: 0 1rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 3.5rem; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; letter-spacing: 0.02em; }
+.brand img { width: 28px; height: 28px; }
+.brand__accent { color: var(--color-accent); }
+.app-nav__links { display: flex; gap: 0.25rem; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.app-nav__link {
+  display: inline-block; padding: 0.4rem 0.75rem; border-radius: var(--radius-md);
+  color: var(--color-text-muted); font-size: 0.875rem; font-weight: 500;
+  transition: color .15s ease, background-color .15s ease;
+}
+.app-nav__link:hover { color: var(--color-text); background: var(--color-surface-2); }
+.app-nav__link[aria-current="page"] { color: var(--color-text); background: var(--color-surface-2); box-shadow: inset 0 -2px 0 var(--color-accent); }
+.app-nav__meta { display: flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; color: var(--color-text-subtle); font-family: var(--font-mono); }
+.pill {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  border: 1px solid var(--color-border); border-radius: 999px; padding: 0.15rem 0.6rem;
+}
+.pill__dot { width: 6px; height: 6px; border-radius: 999px; background: var(--color-accent); }
+
+.app-main { max-width: 80rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+@media (min-width: 640px) { .app-nav__inner, .app-main { padding-left: 1.5rem; padding-right: 1.5rem; } }
+@media (min-width: 1024px) { .app-nav__inner, .app-main { padding-left: 2rem; padding-right: 2rem; } }
+
+.app-footer {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-subtle); font-size: 0.75rem;
+}
+.app-footer__inner {
+  max-width: 80rem; margin: 0 auto; padding: 1rem;
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between;
+}
+.app-footer a:hover { color: var(--color-text); }
+
+/* ------------------------------------------------------------ components */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.5rem 1rem; border-radius: var(--radius-md);
+  font-size: 0.875rem; font-weight: 600; line-height: 1.25rem;
+  border: 1px solid transparent; white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn-primary:hover { background: var(--color-accent-hover); }
+.btn-secondary { background: var(--color-surface-2); color: var(--color-text); border-color: var(--color-border-strong); }
+.btn-secondary:hover { border-color: var(--color-text-subtle); }
+.btn-lg { padding: 0.65rem 1.5rem; }
+.btn.w-full { width: 100%; }
+
+/* Severity badges */
+.badge-info, .badge-low, .badge-medium, .badge-high, .badge-critical {
+  display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  border: 1px solid currentColor;
+}
+.badge-critical { color: var(--color-critical); background: rgba(248, 113, 113, 0.10); }
+.badge-high { color: var(--color-high); background: rgba(251, 146, 60, 0.10); }
+.badge-medium { color: var(--color-medium); background: rgba(250, 204, 21, 0.10); }
+.badge-low { color: var(--color-low); background: rgba(74, 222, 128, 0.10); }
+.badge-info { color: var(--color-info); background: rgba(96, 165, 250, 0.10); }
+
+/* Pipeline stage states */
+.stage-completed { color: var(--color-low); }
+.stage-running { color: var(--color-accent); animation: lx-pulse 1.5s infinite; }
+.stage-pending { color: var(--color-text-subtle); }
+.stage-failed { color: var(--color-critical); }
+.stage-skipped { color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .stage-running, .animate-pulse { animation: none; }
+  * { transition: none !important; }
+}
+
+/* Tables */
+.card table th { color: var(--color-text-muted); }
+.card table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+/* Form controls: consistent borders + accent focus */
+input[type="text"], input[type="number"], input:not([type]), select, textarea {
+  border: 1px solid var(--color-border);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--color-accent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent); }
+
+/* HTMX request indicator */
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
+
+/* Notices */
+.notice {
+  display: flex; gap: 0.75rem; align-items: flex-start;
+  border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent);
+  background: var(--color-surface); border-radius: var(--radius-md);
+  padding: 0.75rem 1rem; font-size: 0.8125rem; color: var(--color-text-muted);
+}
+.notice strong { color: var(--color-text); }
+
+@keyframes lx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* Small screens: keep navigation usable without horizontal overflow. */
+@media (max-width: 640px) {
+  .app-nav__meta { display: none; }
+  .app-nav__inner { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .app-nav__inner > div { flex-wrap: wrap; gap: 0.5rem; }
+}

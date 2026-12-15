@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>{% block title %}LynexPT{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo-mark.svg">
+  <link rel="stylesheet" href="/static/css/lynexpt.css">
+  <link rel="stylesheet" href="/static/css/utilities.css">
+  {# HTMX is pinned to an exact release. Vendoring it under static/js/ is
+     tracked in ROADMAP.md; until then this is the UI's only external request. #}
+  <script src="/static/vendor/htmx-1.9.12/htmx.min.js" integrity="sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2"></script>
+  <script src="/static/vendor/htmx-1.9.12/json-enc.js" integrity="sha384-nRnAvEUI7N/XvvowiMiq7oEI04gOXMCqD3Bidvedw+YNbj7zTQACPlRI3Jt3vYM4"></script>
+  <script src="/static/js/lynexpt.js"></script>
+</head>
+<body class="min-h-screen">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% set path = request.url.path %}
+  <header class="app-nav">
+    <nav class="app-nav__inner" aria-label="Primary">
+      <div class="flex items-center gap-6">
+        <a href="/" class="brand" aria-label="LynexPT home">
+          <img src="/static/img/logo-mark.svg" alt="" width="28" height="28">
+          <span>Lynex<span class="brand__accent">PT</span></span>
+        </a>
+        <ul class="app-nav__links">
+          <li><a href="/" class="app-nav__link" {% if path == '/' %}aria-current="page"{% endif %}>Dashboard</a></li>
+          <li><a href="/targets" class="app-nav__link" {% if path.startswith('/targets') %}aria-current="page"{% endif %}>Targets</a></li>
+          <li><a href="/scans" class="app-nav__link" {% if path.startswith('/scans') %}aria-current="page"{% endif %}>Scans</a></li>
+          <li><a href="/findings" class="app-nav__link" {% if path.startswith('/findings') %}aria-current="page"{% endif %}>Findings</a></li>
+        </ul>
+      </div>
+      <div class="app-nav__meta">
+        <span class="pill" title="LynexPT is a local, single-user tool without authentication."><span class="pill__dot" aria-hidden="true"></span>local instance</span>
+        <span>authorized testing only</span>
+      </div>
+    </nav>
+  </header>
+  <main id="main" class="app-main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="app-footer">
+    <div class="app-footer__inner">
+      <span>LynexPT v{{ lynexpt_version }} · Use only against systems you are authorized to test.</span>
+      <span><a href="/docs">API reference</a></span>
+    </div>
+  </footer>
+</body>
+</html>

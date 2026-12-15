@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement to LynexPT.
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what makes it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Responsible use
+      options:
+        - label: This feature supports authorized assessment and does not add exploitation, credential attacks, evasion or destructive actions.
+          required: true

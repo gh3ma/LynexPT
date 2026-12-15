@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in LynexPT does not work as documented.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not include** real scan output, target names, IP addresses,
+        credentials, API keys or report files. Reproduce against a test target you control and
+        redact logs. Security vulnerabilities go to the private advisory form instead.
+  - type: input
+    id: version
+    attributes:
+      label: LynexPT version
+      description: Output of `uv run lynexpt --version`
+      placeholder: "LynexPT 0.7.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, local or Docker
+      placeholder: "macOS 15, Python 3.12, local"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Use example.com / *.test hostnames or a local lab target.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines (redacted)
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I removed credentials, real targets and scan data from this report.
+          required: true

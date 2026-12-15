@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }} – LynexPT{% endblock %}
+{% block content %}
+
+{# Header #}
+<div class="flex items-start justify-between mb-6">
+  <div>
+    <div class="flex items-center space-x-3 mb-1">
+      <a href="/scans" class="text-slate-500 hover:text-slate-300 text-sm">← Scans</a>
+      <span class="text-slate-600">/</span>
+      <h1 class="text-2xl font-bold text-white">Scan #{{ scan.id }}</h1>
+      <span class="text-xs px-2 py-1 rounded font-mono
+        {% if scan.status.value == 'running' %}bg-purple-900/40 text-purple-300
+        {% elif scan.status.value == 'completed' %}bg-green-900/40 text-green-400
+        {% elif scan.status.value == 'failed' %}bg-red-900/40 text-red-400
+        {% elif scan.status.value == 'interrupted' %}bg-yellow-900/40 text-yellow-400
+        {% elif scan.status.value == 'cancelled' %}bg-orange-900/40 text-orange-400
+        {% else %}bg-slate-700 text-slate-400{% endif %}">
+        {{ scan.status.value }}
+      </span>
+      {% if scan.status.value in ('running', 'pending') %}
+      <button
+        hx-post="/api/v1/scans/{{ scan.id }}/cancel"
+        hx-confirm="Cancel this scan? Running tools will be terminated."
+        hx-swap="none"
+        hx-on::after-request="window.location.reload()"
+        class="text-xs px-3 py-1 rounded font-mono bg-red-900/40 text-red-300 hover:bg-red-900/70 border border-red-800 transition">
+        Cancel scan
+      </button>
+      {% endif %}
+      <span class="text-xs px-2 py-1 rounded font-mono
+        {% if scan.profile == 'safe' %}bg-green-900/30 text-green-400
+        {% elif scan.profile == 'deep' %}bg-orange-900/30 text-orange-400
+        {% elif scan.profile == 'custom' %}bg-blue-900/30 text-blue-400
+        {% else %}bg-purple-900/30 text-purple-400{% endif %}">
+        {{ scan.profile or 'balanced' }}
+      </span>
+    </div>
+    {% if target %}
+    <p class="text-slate-400 text-sm">
+      Target: <a href="/targets/{{ target.id }}" class="text-purple-400 hover:text-purple-300">{{ target.name }}</a>
+      <span class="text-slate-500 font-mono ml-1">{{ target.target }}</span>
+    </p>
+    {% endif %}
+  </div>
+  <div class="text-right text-xs text-slate-500 space-y-1">
+    {% if scan.started_at %}<div>Started: {{ scan.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>{% endif %}
+    {% if scan.completed_at %}<div>Completed: {{ scan.completed_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>{% endif %}
+    {% if duration_secs is not none %}
+    <div>Duration: {{ '%dm %ds'|format((duration_secs // 60)|int, (duration_secs % 60)|int) }}</div>
+    {% endif %}
+  </div>
+</div>
+
+{# Error banner #}
+{% if scan.error %}
+<div class="mb-6 bg-red-900/20 border border-red-800/50 rounded-lg px-4 py-3 text-red-400 text-sm">
+  <span class="font-semibold">Error:</span> {{ scan.error }}
+</div>
+{% endif %}
+
+{# Summary cards #}
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+  <div class="card p-4 text-center">
+    <div class="text-2xl font-bold text-red-400">{{ finding_counts.get('critical', 0) }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider">Critical</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="text-2xl font-bold text-orange-400">{{ finding_counts.get('high', 0) }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider">High</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="text-2xl font-bold text-yellow-400">{{ finding_counts.get('medium', 0) }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider">Medium</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="text-2xl font-bold text-green-400">{{ finding_counts.get('low', 0) }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider">Low</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="text-2xl font-bold text-blue-400">{{ finding_counts.get('info', 0) }}</div>
+    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider">Info</div>
+  </div>
+</div>
+
+{# Main layout: pipeline left, logs+findings right #}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+  {# Pipeline #}
+  <div class="card p-6">
+    <h2 class="text-lg font-semibold text-white mb-4">Pipeline</h2>
+    <div id="stages-container"
+         hx-get="/api/v1/scans/{{ scan.id }}/stages-partial"
+         hx-trigger="every 3s[document.querySelector('.stage-running') !== null]"
+         hx-swap="innerHTML">
+      {% include "partials/stages.html" %}
+    </div>
+  </div>
+
+  {# Logs + Findings #}
+  <div class="lg:col-span-2 space-y-6">
+
+    {# Live Logs #}
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-white">Logs</h2>
+        {% if scan.status.value in ('running', 'pending') %}
+        <span class="text-xs text-purple-400 animate-pulse">live</span>
+        {% endif %}
+      </div>
+      <div id="logs-container"
+           hx-get="/api/v1/scans/{{ scan.id }}/logs-partial"
+           hx-trigger="every 4s[document.querySelector('.stage-running') !== null]"
+           hx-swap="innerHTML"
+           class="font-mono text-xs space-y-1 max-h-48 overflow-y-auto">
+        {% include "partials/scan_logs.html" %}
+      </div>
+    </div>
+
+    {# Findings #}
+    <div class="card p-6">
+      <h2 class="text-lg font-semibold text-white mb-4">Findings ({{ findings|length }})</h2>
+      {% if findings %}
+      <div class="space-y-2 max-h-96 overflow-y-auto">
+        {% for f in findings %}
+        <div class="flex items-start justify-between py-2 border-b border-[var(--color-border)]">
+          <div class="flex-1 min-w-0 mr-4">
+            <p class="text-white text-sm font-medium">{{ f.title }}</p>
+            <div class="flex items-center space-x-2 mt-1">
+              <span class="text-xs text-slate-500 font-mono">{{ f.tool }}</span>
+              {% if f.host %}<span class="text-xs text-slate-500 font-mono">{{ f.host }}</span>{% endif %}
+              {% if f.cve %}<span class="text-xs bg-red-900/20 text-red-400 px-1.5 py-0.5 rounded font-mono">{{ f.cve }}</span>{% endif %}
+              {% if f.original_finding_id %}
+                <span class="text-xs bg-blue-900/30 text-blue-300 px-1.5 py-0.5 rounded"
+                      title="Also detected in an earlier scan">recurring</span>
+              {% elif (f.nb_occurrences or 1) > 1 %}
+                <span class="text-xs bg-purple-900/30 text-purple-300 px-1.5 py-0.5 rounded"
+                      title="Detections across all scans">seen {{ f.nb_occurrences }}x</span>
+              {% endif %}
+            </div>
+            {% if f.first_seen or f.last_seen %}
+            <div class="flex items-center flex-wrap gap-3 mt-1 text-xs text-slate-500">
+              {% if f.first_seen %}<span>First seen: {{ f.first_seen.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
+              {% if f.last_seen %}<span>Last seen: {{ f.last_seen.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+          <span class="badge-{{ f.severity.value }} flex-shrink-0">{{ f.severity.value }}</span>
+        </div>
+        {% set ev_list = evidence_by_finding.get(f.id, []) %}
+        {% if ev_list %}
+        <details class="ml-2 mb-2">
+          <summary class="text-xs text-slate-400 cursor-pointer hover:text-slate-200">
+            Evidence ({{ ev_list|length }})
+          </summary>
+          <div class="mt-2 space-y-2">
+            {% for ev in ev_list %}
+            <div class="bg-slate-900/60 border border-[var(--color-border)] rounded p-2">
+              <div class="flex items-center flex-wrap gap-2 mb-1">
+                <span class="text-xs font-mono text-purple-300">{{ ev.evidence_type.value }}</span>
+                {% if ev.source %}<span class="text-xs text-slate-500 font-mono">{{ ev.source }}</span>{% endif %}
+                {% if ev.redacted %}<span class="text-xs bg-green-900/30 text-green-400 px-1.5 py-0.5 rounded">redacted</span>{% endif %}
+                {% if ev.truncated %}<span class="text-xs bg-yellow-900/30 text-yellow-400 px-1.5 py-0.5 rounded">truncated</span>{% endif %}
+                {% if ev.validated %}
+                  <span class="text-xs bg-blue-900/30 text-blue-300 px-1.5 py-0.5 rounded">validated</span>
+                {% else %}
+                  <span class="text-xs bg-slate-700/50 text-slate-400 px-1.5 py-0.5 rounded">scanner-reported</span>
+                {% endif %}
+                {% if ev.artifact_id %}<span class="text-xs text-slate-500 font-mono">artifact #{{ ev.artifact_id }}</span>{% endif %}
+              </div>
+              {% if ev.content %}
+              <pre class="text-xs text-slate-300 font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto">{{ ev.content }}</pre>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-slate-500 text-sm">No findings yet.</p>
+      {% endif %}
+    </div>
+
+    {# Raw artifacts — references and integrity status only, never contents #}
+    {% if artifacts %}
+    <div class="card p-6">
+      <h2 class="text-lg font-semibold text-white mb-1">Raw Artifacts ({{ artifacts|length }})</h2>
+      <p class="text-xs text-slate-500 mb-4">
+        Unmodified scanner output retained on disk. Hash status compares the file
+        against the digest recorded when it was stored.
+      </p>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-slate-500 border-b border-[var(--color-border)]">
+            <th class="pb-2">Tool</th><th class="pb-2">Format</th>
+            <th class="pb-2">Size</th><th class="pb-2">Hash status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in artifacts %}
+          <tr class="border-b border-[var(--color-border)]">
+            <td class="py-2 font-mono text-slate-300">{{ row.record.tool }}</td>
+            <td class="py-2 font-mono text-slate-400">{{ row.record.artifact_format.value }}</td>
+            <td class="py-2 font-mono text-slate-400">
+              {{ row.record.size_bytes or 0 }} B{% if row.record.truncated %}
+              <span class="text-yellow-400">(truncated)</span>{% endif %}
+            </td>
+            <td class="py-2">
+              {% if row.integrity == 'ok' %}
+              <span class="text-xs bg-green-900/30 text-green-400 px-1.5 py-0.5 rounded font-mono">verified</span>
+              {% else %}
+              <span class="text-xs bg-red-900/30 text-red-400 px-1.5 py-0.5 rounded font-mono">{{ row.integrity }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {# Reports — only visible when scan is complete and reporting stage completed #}
+    {% if scan.status.value == 'completed' and reporting_stage and reporting_stage.status.value == 'completed' %}
+    <div class="card p-6">
+      <h2 class="text-lg font-semibold text-white mb-4">Reports</h2>
+      <div class="flex space-x-3">
+        <a href="/api/v1/scans/{{ scan.id }}/report/json"
+           class="btn btn-secondary">
+          Download JSON
+        </a>
+        <a href="/api/v1/scans/{{ scan.id }}/report/html"
+           class="btn btn-primary">
+          Download HTML Report
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+LynexPT
+Copyright 2026 Ghaith Almadani
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+LynexPT orchestrates external security tools (nmap, subfinder, httpx, nuclei, ffuf) that are
+installed separately by the user. They are not included in or distributed with LynexPT, and
+each is governed by its own license.
+
+This product includes htmx 1.9.12 (https://htmx.org/), unmodified, in
+lynexpt/static/vendor/htmx-1.9.12/, distributed under the Zero-Clause BSD license
+(see lynexpt/static/vendor/htmx-1.9.12/LICENSE).

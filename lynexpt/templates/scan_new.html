@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}New Scan – LynexPT{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center space-x-3">
+  <a href="/scans" class="text-slate-500 hover:text-slate-300 text-sm">← Scans</a>
+  <span class="text-slate-600">/</span>
+  <h1 class="text-2xl font-bold text-white">New Scan</h1>
+</div>
+
+{% if not authorized_targets %}
+<div class="card p-8 text-center">
+  <p class="text-slate-400 mb-4">No authorized targets with scope configured.</p>
+  <p class="text-slate-500 text-sm">To start a scan, go to a target, authorize it, and configure its scope first.</p>
+  <a href="/targets" class="mt-4 inline-block text-purple-400 hover:text-purple-300 text-sm">Go to Targets →</a>
+</div>
+{% else %}
+<form id="scan-form"
+      hx-post="/api/v1/scans/"
+      hx-ext="json-enc"
+      hx-on::after-request="handleScanSubmit(event)"
+      class="space-y-8">
+
+  <!-- Target selection -->
+  <div class="card p-6">
+    <h2 class="text-lg font-semibold text-white mb-4">1. Select Target</h2>
+    <select name="target_id" id="target_id"
+            class="w-full bg-[var(--color-bg)] border border-[var(--color-border)] text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-purple-500"
+            required>
+      <option value="">— choose a target —</option>
+      {% for t in authorized_targets %}
+      <option value="{{ t.id }}">{{ t.name }} ({{ t.target }})</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Profile selection -->
+  <div class="card p-6">
+    <h2 class="text-lg font-semibold text-white mb-4">2. Scan Profile</h2>
+    <input type="hidden" name="profile" id="profile-input" value="balanced">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="profile-cards">
+
+      <label class="profile-card cursor-pointer rounded-xl border-2 border-[var(--color-border)] p-4 transition-all hover:border-green-500/60"
+             data-profile="safe" data-color="green">
+        <input type="radio" name="_profile_radio" value="safe" class="sr-only">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="text-green-400 text-lg">●</span>
+          <span class="text-white font-semibold">Safe</span>
+        </div>
+        <p class="text-xs text-slate-400">Conservative — minimal enumeration, low rates. Suitable for production targets.</p>
+        <div class="mt-3 space-y-1 text-xs text-slate-500">
+          <div>Nuclei rate: 10 req/s</div>
+          <div>ffuf: disabled</div>
+          <div>Severities: critical, high</div>
+        </div>
+      </label>
+
+      <label class="profile-card cursor-pointer rounded-xl border-2 border-purple-500 p-4 transition-all hover:border-purple-400"
+             data-profile="balanced" data-color="purple">
+        <input type="radio" name="_profile_radio" value="balanced" class="sr-only" checked>
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="text-purple-400 text-lg">●</span>
+          <span class="text-white font-semibold">Balanced <span class="text-xs text-purple-400">(default)</span></span>
+        </div>
+        <p class="text-xs text-slate-400">Standard — moderate discovery, full Nuclei coverage, measured rates.</p>
+        <div class="mt-3 space-y-1 text-xs text-slate-500">
+          <div>Nuclei rate: 150 req/s</div>
+          <div>ffuf: enabled</div>
+          <div>Severities: critical–medium</div>
+        </div>
+      </label>
+
+      <label class="profile-card cursor-pointer rounded-xl border-2 border-[var(--color-border)] p-4 transition-all hover:border-orange-500/60"
+             data-profile="deep" data-color="orange">
+        <input type="radio" name="_profile_radio" value="deep" class="sr-only">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="text-orange-400 text-lg">●</span>
+          <span class="text-white font-semibold">Deep</span>
+        </div>
+        <p class="text-xs text-slate-400">Thorough — broader enumeration, extended timeouts, wider Nuclei coverage.</p>
+        <div class="mt-3 space-y-1 text-xs text-slate-500">
+          <div>Nuclei rate: 300 req/s</div>
+          <div>ffuf: enabled</div>
+          <div>Severities: all</div>
+        </div>
+      </label>
+
+      <label class="profile-card cursor-pointer rounded-xl border-2 border-[var(--color-border)] p-4 transition-all hover:border-blue-500/60"
+             data-profile="custom" data-color="blue">
+        <input type="radio" name="_profile_radio" value="custom" class="sr-only">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="text-blue-400 text-lg">●</span>
+          <span class="text-white font-semibold">Custom</span>
+        </div>
+        <p class="text-xs text-slate-400">Configure each scanner manually below.</p>
+      </label>
+
+    </div>
+  </div>
+
+  <!-- Custom stage config (hidden unless Custom selected) -->
+  <div id="custom-config" class="card p-6 hidden">
+    <h2 class="text-lg font-semibold text-white mb-4">3. Pipeline Configuration</h2>
+    <p class="text-xs text-slate-500 mb-6">Per-stage overrides. Leave empty to use profile defaults. All overrides are validated server-side.</p>
+    <input type="hidden" name="stage_config" id="stage_config_input" value="{}">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="stage-config-grid">
+
+      <!-- nuclei -->
+      <div class="bg-[var(--color-bg)] rounded-lg p-4 border border-[var(--color-border)]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white font-medium">Nuclei</span>
+          <label class="flex items-center space-x-2 text-xs text-slate-400">
+            <input type="checkbox" id="nuclei_enabled" checked class="stage-enabled" data-stage="nuclei" data-key="enabled">
+            <span>Enabled</span>
+          </label>
+        </div>
+        <div class="space-y-2">
+          <div>
+            <label class="text-xs text-slate-500">Rate limit (req/s, 1–1000)</label>
+            <input type="number" id="nuclei_rate" min="1" max="1000" placeholder="150"
+                   class="stage-field mt-1 w-full bg-[var(--color-surface)] border border-[var(--color-border)] text-white rounded px-3 py-1.5 text-sm"
+                   data-stage="nuclei" data-key="rate_limit">
+          </div>
+        </div>
+      </div>
+
+      <!-- ffuf -->
+      <div class="bg-[var(--color-bg)] rounded-lg p-4 border border-[var(--color-border)]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white font-medium">ffuf</span>
+          <label class="flex items-center space-x-2 text-xs text-slate-400">
+            <input type="checkbox" id="ffuf_enabled" checked class="stage-enabled" data-stage="ffuf" data-key="enabled">
+            <span>Enabled</span>
+          </label>
+        </div>
+        <div class="space-y-2">
+          <div>
+            <label class="text-xs text-slate-500">Rate limit (req/s, 1–500)</label>
+            <input type="number" id="ffuf_rate" min="1" max="500" placeholder="60"
+                   class="stage-field mt-1 w-full bg-[var(--color-surface)] border border-[var(--color-border)] text-white rounded px-3 py-1.5 text-sm"
+                   data-stage="ffuf" data-key="rate_limit">
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">Threads (1–100)</label>
+            <input type="number" id="ffuf_threads" min="1" max="100" placeholder="20"
+                   class="stage-field mt-1 w-full bg-[var(--color-surface)] border border-[var(--color-border)] text-white rounded px-3 py-1.5 text-sm"
+                   data-stage="ffuf" data-key="threads">
+          </div>
+        </div>
+      </div>
+
+      <!-- nmap -->
+      <div class="bg-[var(--color-bg)] rounded-lg p-4 border border-[var(--color-border)]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white font-medium">nmap</span>
+          <label class="flex items-center space-x-2 text-xs text-slate-400">
+            <input type="checkbox" id="nmap_enabled" checked class="stage-enabled" data-stage="nmap" data-key="enabled">
+            <span>Enabled</span>
+          </label>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Port profile</label>
+          <select id="nmap_port_profile"
+                  class="stage-field mt-1 w-full bg-[var(--color-surface)] border border-[var(--color-border)] text-white rounded px-3 py-1.5 text-sm"
+                  data-stage="nmap" data-key="port_profile">
+            <option value="common">Common (top 20)</option>
+            <option value="top100" selected>Top 100</option>
+            <option value="top1000">Top 1000</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- subfinder -->
+      <div class="bg-[var(--color-bg)] rounded-lg p-4 border border-[var(--color-border)]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white font-medium">Subfinder</span>
+          <label class="flex items-center space-x-2 text-xs text-slate-400">
+            <input type="checkbox" id="subfinder_enabled" checked class="stage-enabled" data-stage="subfinder" data-key="enabled">
+            <span>Enabled</span>
+          </label>
+        </div>
+        <p class="text-xs text-slate-500">Subdomain enumeration. No extra settings.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Error display -->
+  <div id="scan-error" class="hidden text-red-400 text-sm bg-red-900/20 border border-red-800/50 rounded-lg px-4 py-3"></div>
+
+  <!-- Submit -->
+  <div class="flex items-center justify-between">
+    <a href="/scans" class="text-slate-400 hover:text-slate-300 text-sm">Cancel</a>
+    <button type="submit"
+            class="btn btn-primary btn-lg">
+      Start Scan
+    </button>
+  </div>
+</form>
+{% endif %}
+
+<script>
+  // Profile card selection
+  document.querySelectorAll('.profile-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const profile = card.dataset.profile;
+      const color = card.dataset.color;
+      document.querySelectorAll('.profile-card').forEach(c => {
+        c.classList.remove('border-purple-500', 'border-green-500', 'border-orange-500', 'border-blue-500');
+        c.classList.add('border-[var(--color-border)]');
+      });
+      card.classList.remove('border-[var(--color-border)]');
+      card.classList.add(`border-${color}-500`);
+      document.getElementById('profile-input').value = profile;
+      const customSection = document.getElementById('custom-config');
+      customSection.classList.toggle('hidden', profile !== 'custom');
+    });
+  });
+
+  // Build stage_config JSON from custom form fields
+  function buildStageConfig() {
+    const cfg = {};
+    document.querySelectorAll('.stage-enabled').forEach(el => {
+      const stage = el.dataset.stage;
+      if (!cfg[stage]) cfg[stage] = {};
+      cfg[stage].enabled = el.checked;
+    });
+    document.querySelectorAll('.stage-field').forEach(el => {
+      if (!el.value) return;
+      const stage = el.dataset.stage;
+      const key = el.dataset.key;
+      if (!cfg[stage]) cfg[stage] = {};
+      const num = Number(el.value);
+      cfg[stage][key] = isNaN(num) ? el.value : num;
+    });
+    return cfg;
+  }
+
+  document.getElementById('scan-form').addEventListener('htmx:configRequest', (evt) => {
+    const profile = document.getElementById('profile-input').value;
+    if (profile === 'custom') {
+      evt.detail.parameters.stage_config = buildStageConfig();
+    } else {
+      evt.detail.parameters.stage_config = null;
+    }
+  });
+
+  function handleScanSubmit(event) {
+    const errDiv = document.getElementById('scan-error');
+    if (event.detail.successful) {
+      try {
+        const data = JSON.parse(event.detail.xhr.responseText);
+        window.location.href = '/scans/' + data.id;
+      } catch(e) {
+        window.location.href = '/scans';
+      }
+    } else {
+      errDiv.classList.remove('hidden');
+      errDiv.textContent = LynexPT.apiErrorText(event.detail.xhr, 'Failed to start scan');
+    }
+  }
+</script>
+{% endblock %}

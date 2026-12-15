@@ -1,0 +1,9 @@
+{
+  "target_id": 1,
+  "profile": "custom",
+  "stage_config": {
+    "nmap": {"port_profile": "common", "service_detection": false},
+    "nuclei": {"severities": ["critical", "high"], "rate_limit": 10},
+    "ffuf": {"enabled": false}
+  }
+}

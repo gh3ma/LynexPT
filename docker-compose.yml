@@ -1,0 +1,30 @@
+# Local, single-user deployment. The port is published on the loopback
+# interface only: LynexPT has no authentication and must not be exposed to
+# other machines. Requires Docker Compose v2.24+ (optional env_file).
+services:
+  lynexpt:
+    build: .
+    image: lynexpt:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:///./data/lynexpt.db
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+    volumes:
+      - lynexpt-data:/app/data
+      - lynexpt-reports:/app/reports
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  lynexpt-data:
+  lynexpt-reports:

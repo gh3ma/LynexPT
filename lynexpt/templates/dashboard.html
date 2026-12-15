@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – LynexPT{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-white">Dashboard</h1>
+  <p class="text-slate-400 text-sm mt-1">Overview of all authorized penetration tests</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-8"
+     hx-get="/api/v1/dashboard/stats-partial"
+     hx-trigger="every 10s"
+     hx-swap="innerHTML">
+  {% include "partials/stats.html" %}
+</div>
+
+<!-- Recent Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card p-6">
+    <h2 class="text-lg font-semibold text-white mb-4">Recent Scans</h2>
+    <div class="space-y-3">
+      {% for scan in recent_scans %}
+      <div class="flex items-center justify-between py-2 border-b border-[var(--color-border)]">
+        <div>
+          <a href="/scans/{{ scan.id }}" class="text-purple-400 hover:text-purple-300 font-medium text-sm">Scan #{{ scan.id }}</a>
+          <span class="text-slate-500 text-xs ml-2">Target #{{ scan.target_id }}</span>
+        </div>
+        <span class="text-xs px-2 py-1 rounded font-mono
+          {% if scan.status.value == 'running' %}bg-purple-900/40 text-purple-300
+          {% elif scan.status.value == 'completed' %}bg-green-900/40 text-green-400
+          {% elif scan.status.value == 'failed' %}bg-red-900/40 text-red-400
+          {% else %}bg-slate-700 text-slate-400{% endif %}">
+          {{ scan.status.value }}
+        </span>
+      </div>
+      {% else %}
+      <p class="text-slate-500 text-sm">No scans yet</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card p-6">
+    <h2 class="text-lg font-semibold text-white mb-4">Recent Findings</h2>
+    <div class="space-y-3">
+      {% for finding in recent_findings %}
+      <div class="flex items-center justify-between py-2 border-b border-[var(--color-border)]">
+        <div class="flex-1 min-w-0 mr-3">
+          <p class="text-sm text-white truncate">{{ finding.title }}</p>
+          <p class="text-xs text-slate-500">{{ finding.tool }} · {{ finding.host or '—' }}</p>
+        </div>
+        <span class="badge-{{ finding.severity.value }} flex-shrink-0">{{ finding.severity.value }}</span>
+      </div>
+      {% else %}
+      <p class="text-slate-500 text-sm">No findings yet</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Tool Health -->
+<div class="card p-6 mt-6">
+  <h2 class="text-lg font-semibold text-white mb-4">Tool Status</h2>
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    {% for tool in tool_status %}
+    <div class="bg-[var(--color-bg)] rounded-lg p-3 border border-[var(--color-border)]">
+      <div class="flex items-center justify-between mb-1">
+        <span class="font-mono text-sm font-bold {{ 'text-green-400' if tool.installed else 'text-red-400' }}">{{ tool.name }}</span>
+        <span class="text-xs {{ 'text-green-500' if tool.installed else 'text-red-500' }}">{{ '✓' if tool.installed else '✗' }}</span>
+      </div>
+      <p class="text-xs text-slate-500 truncate">{{ tool.version or 'Not installed' }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

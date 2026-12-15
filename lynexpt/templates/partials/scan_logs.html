@@ -1,0 +1,17 @@
+{% for log in logs %}
+<div class="flex items-start space-x-2 py-0.5">
+  <span class="flex-shrink-0 w-14 text-slate-600">{{ log.created_at.strftime('%H:%M:%S') if log.created_at else '' }}</span>
+  <span class="flex-shrink-0 w-10
+    {% if log.level == 'error' %}text-red-400
+    {% elif log.level == 'warn' %}text-yellow-400
+    {% else %}text-slate-500{% endif %}">{{ log.level }}</span>
+  {% if log.stage %}
+  <span class="flex-shrink-0 w-16 text-purple-400/70">{{ log.stage }}</span>
+  {% else %}
+  <span class="flex-shrink-0 w-16"></span>
+  {% endif %}
+  <span class="text-slate-300 break-all">{{ log.message }}</span>
+</div>
+{% else %}
+<p class="text-slate-600 py-2">No logs yet.</p>
+{% endfor %}

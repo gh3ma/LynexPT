@@ -1,0 +1,49 @@
+# --- Secrets and local configuration -------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Python / tooling ----------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Runtime data: databases, scan artifacts, generated reports ----------
+# These hold real scan output and must never be published.
+/data/*
+!/data/.gitkeep
+/reports/*
+!/reports/.gitkeep
+/artifacts/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.log
+
+# --- Private release-preparation material --------------------------------
+LYNEXPT_RELEASE_READINESS_REPORT.md
+/private/
+
+# --- Editor / OS / agent tooling -----------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.github/modernize/
+.claude/

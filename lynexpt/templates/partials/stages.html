@@ -1,0 +1,50 @@
+{% for stage in stages %}
+<div class="flex items-start space-x-3 py-2 {% if not loop.last %}border-b border-[var(--color-border)]{% endif %}">
+  <span class="stage-{{ stage.status.value }} text-base w-5 text-center mt-0.5 flex-shrink-0">
+    {% if stage.status.value == 'completed' %}✓
+    {% elif stage.status.value == 'running' %}●
+    {% elif stage.status.value == 'failed' %}✗
+    {% elif stage.status.value == 'skipped' %}—
+    {% elif stage.status.value == 'interrupted' %}!
+    {% elif stage.status.value == 'cancelled' %}⊘
+    {% else %}○
+    {% endif %}
+  </span>
+  <div class="flex-1 min-w-0">
+    <div class="flex items-center justify-between">
+      <p class="text-sm font-medium text-white capitalize">{{ stage.name.replace('_', ' ') }}</p>
+      {% if stage.execution_time %}
+      <span class="text-xs text-slate-600 font-mono">{{ '%.1f'|format(stage.execution_time) }}s</span>
+      {% endif %}
+    </div>
+    {% if stage.tool %}<p class="text-xs text-slate-500">{{ stage.tool }}</p>{% endif %}
+    {% if stage.status.value == 'running' %}
+    <p class="text-xs text-purple-400 animate-pulse">running…</p>
+    {% endif %}
+    {% if stage.error %}
+    <details class="mt-1">
+      <summary class="text-xs text-red-400 cursor-pointer hover:text-red-300 truncate">
+        {{ stage.error[:80] }}{% if stage.error|length > 80 %}…{% endif %}
+      </summary>
+      <pre class="mt-1 text-xs text-red-300 bg-red-900/10 rounded p-2 whitespace-pre-wrap break-all">{{ stage.error }}</pre>
+    </details>
+    {% endif %}
+    {% if stage.quality_warning %}
+    <details class="mt-1">
+      <summary class="text-xs text-yellow-400 cursor-pointer hover:text-yellow-300">
+        ⚠ Possible network interception detected — results may be unreliable
+      </summary>
+      <pre class="mt-1 text-xs text-yellow-200 bg-yellow-900/10 rounded p-2 whitespace-pre-wrap break-words">{{ stage.quality_warning }}</pre>
+    </details>
+    {% endif %}
+    {% if stage.stderr and stage.status.value == 'failed' %}
+    <details class="mt-1">
+      <summary class="text-xs text-slate-500 cursor-pointer">stderr</summary>
+      <pre class="mt-1 text-xs text-slate-400 bg-slate-800/50 rounded p-2 whitespace-pre-wrap break-all max-h-32 overflow-y-auto">{{ stage.stderr[:1000] }}</pre>
+    </details>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<p class="text-slate-500 text-sm text-center py-4">Pipeline not started yet.</p>
+{% endfor %}

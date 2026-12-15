@@ -1,0 +1,7 @@
+{
+  "target_id": 1,
+  "profile": "safe",
+  "stage_config": {
+    "agent": {"enabled": true, "provider": "anthropic", "min_severity": "high", "max_findings": 3, "max_tool_calls": 6}
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "commandline": "ffuf -u https://example.com/FUZZ -w common.txt -of json",
+  "time": "2024-01-01T00:00:00Z",
+  "results": [
+    {
+      "input": {"FUZZ": "admin"},
+      "position": 1,
+      "status": 200,
+      "length": 4523,
+      "words": 320,
+      "lines": 85,
+      "content-type": "text/html; charset=utf-8",
+      "redirectlocation": "",
+      "url": "https://example.com/admin",
+      "duration": 250000000
+    },
+    {
+      "input": {"FUZZ": "login"},
+      "position": 2,
+      "status": 301,
+      "length": 0,
+      "words": 0,
+      "lines": 0,
+      "content-type": "",
+      "redirectlocation": "https://example.com/auth/login",
+      "url": "https://example.com/login",
+      "duration": 120000000
+    }
+  ]
+}

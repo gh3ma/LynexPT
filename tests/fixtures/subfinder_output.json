@@ -1,0 +1,3 @@
+{"host":"sub1.example.com","input":"example.com","source":"subfinder"}
+{"host":"sub2.example.com","input":"example.com","source":"crtsh"}
+{"host":"mail.example.com","input":"example.com","source":"dnsx"}
