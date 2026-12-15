@@ -39,3 +39,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_CONFIG: .gitleaks.toml
+          # Pin the scanner so CI and local runs apply the same rules.
+          GITLEAKS_VERSION: 8.30.1
